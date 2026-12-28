@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Spherical Mirror Ray Diagram</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 20px;
+        color: #222;
+      }
+      h1 {
+        text-align: center;
+        color: #1a237e;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+      .controls label {
+        font-weight: bold;
+      }
+      .controls input,
+      .controls select {
+        padding: 6px 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .controls button {
+        padding: 8px 18px;
+        background: #1a237e;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .controls button:hover {
+        background: #3949ab;
+      }
+      canvas {
+        display: block;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e8eaf6;
+        border-radius: 8px;
+        font-size: 15px;
+      }
+      .result b {
+        color: #1a237e;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Spherical Mirror Ray Diagram Simulator</h1>
+
+      <div class="controls">
+        <label for="mirrorType">Mirror type:</label>
+        <select id="mirrorType">
+          <option value="concave">Concave</option>
+          <option value="convex">Convex</option>
+        </select>
+
+        <label for="R">Radius R:</label>
+        <input id="R" type="number" value="100" min="10" step="1" />
+
+        <label for="do">Object distance:</label>
+        <input id="do" type="number" value="150" min="1" step="1" />
+
+        <label for="ho">Object height:</label>
+        <input id="ho" type="number" value="30" min="1" step="1" />
+
+        <button onclick="draw()">Draw</button>
+      </div>
+
+      <canvas id="canvas" width="1000" height="560"></canvas>
+
+      <div class="result" id="result"></div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+
+      // World coordinates -> canvas pixels
+      const world = {
+        xmin: -250,
+        xmax: 250,
+        ymin: -120,
+        ymax: 120,
+      };
+
+      function toPx(x, y) {
+        const W = canvas.width,
+          H = canvas.height;
+        const px = ((x - world.xmin) / (world.xmax - world.xmin)) * W;
+        const py = H - ((y - world.ymin) / (world.ymax - world.ymin)) * H;
+        return [px, py];
+      }
+
+      function drawLine(x1, y1, x2, y2, color, width = 2, dash = []) {
+        const [px1, py1] = toPx(x1, y1);
+        const [px2, py2] = toPx(x2, y2);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(px1, py1);
+        ctx.lineTo(px2, py2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDot(x, y, color, r = 5) {
+        const [px, py] = toPx(x, y);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      function drawText(text, x, y, color = "black", size = 13) {
+        const [px, py] = toPx(x, y);
+        ctx.fillStyle = color;
+        ctx.font = size + "px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(text, px, py);
+      }
+
+      // Intersection of line (x0,y0)->(x1,y1) with circle centered (C_x,0) radius R
+      function intersectMirror(x0, y0, x1, y1, Cx, R) {
+        const dx = x1 - x0,
+          dy = y1 - y0;
+        const A = dx * dx + dy * dy;
+        const B = 2 * (dx * (x0 - Cx) + dy * y0);
+        const C = (x0 - Cx) * (x0 - Cx) + y0 * y0 - R * R;
+        const disc = B * B - 4 * A * C;
+        if (disc < 0) return [0, y0];
+        const sq = Math.sqrt(disc);
+        const t1 = (-B + sq) / (2 * A);
+        const t2 = (-B - sq) / (2 * A);
+        const pts = [
+          [x0 + t1 * dx, y0 + t1 * dy],
+          [x0 + t2 * dx, y0 + t2 * dy],
+        ];
+        pts.sort((a, b) => Math.abs(a[0]) - Math.abs(b[0]));
+        return pts[0];
+      }
+
+      function draw() {
+        const mirrorType = document.getElementById("mirrorType").value;
+        const R = parseFloat(document.getElementById("R").value);
+        const do_ = parseFloat(document.getElementById("do").value);
+        const ho = parseFloat(document.getElementById("ho").value);
+
+        // Clear
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Background grid
+        ctx.strokeStyle = "#eee";
+        ctx.lineWidth = 1;
+        for (let x = -200; x <= 200; x += 50) {
+          const [px] = toPx(x, 0);
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, canvas.height);
+          ctx.stroke();
+        }
+        for (let y = -100; y <= 100; y += 50) {
+          const [, py] = toPx(0, y);
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(canvas.width, py);
+          ctx.stroke();
+        }
+
+        // Principal axis
+        drawLine(world.xmin, 0, world.xmax, 0, "#999", 1, [6, 4]);
+
+        // Mirror geometry
+        const f = R / 2;
+        let Cx, Fx, thetaStart, thetaEnd;
+        if (mirrorType === "concave") {
+          Cx = -R;
+          Fx = -f;
+          thetaStart = (-30 * Math.PI) / 180;
+          thetaEnd = (30 * Math.PI) / 180;
+        } else {
+          Cx = R;
+          Fx = f;
+          thetaStart = (150 * Math.PI) / 180;
+          thetaEnd = (210 * Math.PI) / 180;
+        }
+
+        // Draw mirror arc
+        ctx.strokeStyle = "navy";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const N = 100;
+        for (let i = 0; i <= N; i++) {
+          const t = thetaStart + ((thetaEnd - thetaStart) * i) / N;
+          const x = Cx + R * Math.cos(t);
+          const y = R * Math.sin(t);
+          const [px, py] = toPx(x, y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Points P, F, C
+        drawDot(0, 0, "black", 6);
+        drawDot(Fx, 0, "red", 6);
+        drawDot(Cx, 0, "green", 6);
+        drawText("P", 0, -12, "black");
+        drawText("F", Fx, -15, "red");
+        drawText("C", Cx, -15, "green");
+
+        // Object
+        const xObj = -do_,
+          yObj = ho;
+        drawLine(xObj, 0, xObj, yObj, "black", 3);
+        drawDot(xObj, yObj, "black", 4);
+        drawText("Object", xObj - 15, yObj + 10, "black");
+
+        // Image calculation
+        const fm = mirrorType === "concave" ? R / 2 : -R / 2;
+        const denom = 1 / fm - 1 / do_;
+        const di = denom !== 0 ? 1 / denom : Infinity;
+        const m = -di / do_;
+        const ih = m * ho;
+        const xImg = -di;
+
+        // Ray 1: parallel to axis -> through F
+        const hit1 = intersectMirror(xObj, yObj, 0, yObj, Cx, R);
+        drawLine(xObj, yObj, hit1[0], hit1[1], "darkorange", 2);
+        let yImg1;
+        if (Math.abs(hit1[0] - Fx) > 1e-9) {
+          const t = (xImg - hit1[0]) / (Fx - hit1[0]);
+          yImg1 = hit1[1] + t * (0 - hit1[1]);
+        } else {
+          yImg1 = hit1[1];
+        }
+        drawLine(hit1[0], hit1[1], xImg, yImg1, "darkorange", 2);
+
+        // Ray 2: through F -> parallel to axis
+        const hit2 = intersectMirror(xObj, yObj, Fx, 0, Cx, R);
+        drawLine(xObj, yObj, hit2[0], hit2[1], "crimson", 2);
+        drawLine(hit2[0], hit2[1], xImg, hit2[1], "crimson", 2);
+
+        // Ray 3: through C -> reflects back
+        const hit3 = intersectMirror(xObj, yObj, Cx, 0, Cx, R);
+        drawLine(xObj, yObj, hit3[0], hit3[1], "purple", 2);
+        let yImg3;
+        if (Math.abs(hit3[0] - Cx) > 1e-9) {
+          const t3 = (xImg - hit3[0]) / (Cx - hit3[0]);
+          yImg3 = hit3[1] + t3 * (0 - hit3[1]);
+        } else {
+          yImg3 = hit3[1];
+        }
+        drawLine(hit3[0], hit3[1], xImg, yImg3, "purple", 2);
+
+        // Virtual dashed extensions
+        const isVirtual = mirrorType === "convex" || di < 0;
+        if (isVirtual) {
+          drawLine(hit1[0], hit1[1], xImg, yImg1, "darkorange", 1.5, [5, 4]);
+          drawLine(hit2[0], hit2[1], xImg, hit2[1], "crimson", 1.5, [5, 4]);
+          drawLine(hit3[0], hit3[1], xImg, yImg3, "purple", 1.5, [5, 4]);
+        }
+
+        // Image arrow
+        const kind = isVirtual ? "virtual" : "real";
+        if (isFinite(xImg)) {
+          drawLine(xImg, 0, xImg, ih, "blue", 3);
+          drawDot(xImg, ih, "blue", 4);
+          drawText(
+            "Image (" + kind + ")",
+            xImg,
+            ih + (ih >= 0 ? 15 : -20),
+            "blue",
+          );
+        }
+
+        // Axis labels
+        drawText("Principal axis", 0, -110, "#666", 12);
+        drawText("x", 240, -10, "#666", 12);
+        drawText("y", 5, 110, "#666", 12);
+
+        // Result panel
+        document.getElementById("result").innerHTML = `<b>Results</b><br>
+     Image distance (di): <b>${di.toFixed(2)}</b><br>
+     Magnification (m): <b>${m.toFixed(2)}</b><br>
+     Image height: <b>${ih.toFixed(2)}</b><br>
+     Image type: <b>${kind}</b>`;
+      }
+
+      // Draw initial
+      draw();
+    </script>
+  </body>
+</html>
