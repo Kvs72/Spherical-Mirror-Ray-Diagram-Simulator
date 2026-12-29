@@ -6,91 +6,50 @@
 <style>
   body {
     font-family: Arial, Tahoma, sans-serif;
-    background: #f5f7fa;
-    margin: 0;
-    padding: 20px;
-    color: #222;
+    background: #f5f7fa; margin: 0; padding: 20px; color: #222;
     direction: ltr;
   }
-  body.rtl {
-    direction: rtl;
-  }
-  h1 {
-    text-align: center;
-    color: #1a237e;
-    margin-top: 0;
-  }
+  body.rtl { direction: rtl; }
+  h1 { text-align: center; color: #1a237e; margin-top: 0; }
   .container {
-    max-width: 1100px;
-    margin: 0 auto;
-    background: #fff;
-    padding: 20px;
-    border-radius: 12px;
+    max-width: 1100px; margin: 0 auto; background: #fff;
+    padding: 20px; border-radius: 12px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
   }
-  .topbar {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 10px;
-  }
+  .topbar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
   .lang-btn {
-    padding: 6px 14px;
-    background: #e8eaf6;
-    color: #1a237e;
-    border: 1px solid #c5cae9;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
+    padding: 6px 14px; background: #e8eaf6; color: #1a237e;
+    border: 1px solid #c5cae9; border-radius: 6px;
+    cursor: pointer; font-size: 13px;
   }
-  .lang-btn:hover {
-    background: #c5cae9;
-  }
+  .lang-btn:hover { background: #c5cae9; }
   .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; gap: 15px;
+    align-items: center; justify-content: center; margin-bottom: 20px;
   }
-  .controls label {
-    font-weight: bold;
-  }
+  .controls label { font-weight: bold; }
   .controls input, .controls select {
-    padding: 6px 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 14px;
+    padding: 6px 10px; border: 1px solid #ccc;
+    border-radius: 6px; font-size: 14px;
   }
   .controls button {
-    padding: 8px 18px;
-    background: #1a237e;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
+    padding: 8px 18px; background: #1a237e; color: #fff;
+    border: none; border-radius: 6px; cursor: pointer; font-size: 14px;
   }
-  .controls button:hover {
-    background: #3949ab;
-  }
+  .controls button:hover { background: #3949ab; }
   canvas {
-    display: block;
-    margin: 0 auto;
-    background: #fff;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    display: block; margin: 0 auto; background: #fff;
+    border: 1px solid #ddd; border-radius: 8px;
   }
   .result {
-    margin-top: 20px;
-    padding: 15px;
-    background: #e8eaf6;
-    border-radius: 8px;
-    font-size: 15px;
-    line-height: 1.8;
+    margin-top: 20px; padding: 15px; background: #e8eaf6;
+    border-radius: 8px; font-size: 15px; line-height: 1.8;
   }
-  .result b {
-    color: #1a237e;
+  .result b { color: #1a237e; }
+  .case-info {
+    margin-top: 10px; padding: 10px; background: #fff8e1;
+    border-left: 4px solid #ffb300; border-radius: 4px;
+    font-size: 14px;
   }
 </style>
 </head>
@@ -110,11 +69,21 @@
       <option value="convex" id="optConvex">Convex</option>
     </select>
 
+    <label for="caseSelect" id="lblCase">Object position:</label>
+    <select id="caseSelect" onchange="applyCase()">
+      <option value="between_mirror_f" id="case1">Between mirror and F</option>
+      <option value="at_f" id="case2">At F</option>
+      <option value="between_f_c" id="case3" selected>Between F and C</option>
+      <option value="at_c" id="case4">At C</option>
+      <option value="beyond_c" id="case5">Beyond C</option>
+      <option value="manual" id="caseManual">Manual (custom do)</option>
+    </select>
+
     <label for="R" id="lblR">Radius R:</label>
-    <input id="R" type="number" value="100" min="10" step="1">
+    <input id="R" type="number" value="100" min="10" step="1" onchange="applyCase()">
 
     <label for="do" id="lblDo">Object distance:</label>
-    <input id="do" type="number" value="150" min="1" step="1">
+    <input id="do" type="number" value="75" min="1" step="1">
 
     <label for="ho" id="lblHo">Object height:</label>
     <input id="ho" type="number" value="30" min="1" step="1">
@@ -133,81 +102,84 @@ const translations = {
   en: {
     title: "Spherical Mirror Ray Diagram Simulator",
     lblMirror: "Mirror type:",
-    optConcave: "Concave",
-    optConvex: "Convex",
-    lblR: "Radius R:",
-    lblDo: "Object distance:",
-    lblHo: "Object height:",
-    drawBtn: "Draw",
-    langBtn: "فارسی",
+    optConcave: "Concave", optConvex: "Convex",
+    lblCase: "Object position:",
+    case1: "Between mirror and F",
+    case2: "At F",
+    case3: "Between F and C",
+    case4: "At C",
+    case5: "Beyond C",
+    caseManual: "Manual (custom do)",
+    lblR: "Radius R:", lblDo: "Object distance:", lblHo: "Object height:",
+    drawBtn: "Draw", langBtn: "فارسی",
     axis: "Principal axis",
-    pointP: "P",
-    pointF: "F",
-    pointC: "C",
+    pointP: "P", pointF: "F", pointC: "C",
     object: "Object",
-    imageReal: "Image (real)",
-    imageVirtual: "Image (virtual)",
-    real: "real",
-    virtual: "virtual",
+    imageReal: "Image (real)", imageVirtual: "Image (virtual)",
+    real: "real", virtual: "virtual",
     results: "Results",
-    di: "Image distance (di)",
-    m: "Magnification (m)",
-    ih: "Image height",
-    type: "Image type"
+    di: "Image distance (di)", m: "Magnification (m)",
+    ih: "Image height", type: "Image type",
+    info: "Info"
   },
   fa: {
     title: "شبیه‌ساز نمودار پرتو در آینه کروی",
     lblMirror: "نوع آینه:",
-    optConcave: "مقعر",
-    optConvex: "محدب",
-    lblR: "شعاع انحنا R:",
-    lblDo: "فاصله شیء:",
-    lblHo: "ارتفاع شیء:",
-    drawBtn: "رسم",
-    langBtn: "English",
+    optConcave: "مقعر", optConvex: "محدب",
+    lblCase: "موقعیت جسم:",
+    case1: "بین آینه و کانون",
+    case2: "روی کانون",
+    case3: "بین کانون و مرکز انحنا",
+    case4: "روی مرکز انحنا",
+    case5: "بعد از مرکز انحنا",
+    caseManual: "دستی (do دلخواه)",
+    lblR: "شعاع انحنا R:", lblDo: "فاصله جسم:", lblHo: "ارتفاع جسم:",
+    drawBtn: "رسم", langBtn: "English",
     axis: "محور اصلی",
-    pointP: "P",
-    pointF: "F",
-    pointC: "C",
-    object: "شیء",
-    imageReal: "تصویر (حقیقی)",
-    imageVirtual: "تصویر (مجازی)",
-    real: "حقیقی",
-    virtual: "مجازی",
+    pointP: "P", pointF: "F", pointC: "C",
+    object: "جسم",
+    imageReal: "تصویر (حقیقی)", imageVirtual: "تصویر (مجازی)",
+    real: "حقیقی", virtual: "مجازی",
     results: "نتایج",
-    di: "فاصله تصویر (di)",
-    m: "بزرگنمایی (m)",
-    ih: "ارتفاع تصویر",
-    type: "نوع تصویر"
+    di: "فاصله تصویر (di)", m: "بزرگنمایی (m)",
+    ih: "ارتفاع تصویر", type: "نوع تصویر",
+    info: "توضیح"
   }
 };
 
-let currentLang = 'en';  // default English
-
-function t(key) {
-  return translations[currentLang][key];
-}
+let currentLang = 'en';
+function t(k){ return translations[currentLang][k]; }
 
 function toggleLang() {
   currentLang = (currentLang === 'en') ? 'fa' : 'en';
   const isFa = currentLang === 'fa';
-
-  // RTL direction for Persian
   document.body.classList.toggle('rtl', isFa);
   document.documentElement.lang = isFa ? 'fa' : 'en';
 
-  // Update UI texts
-  document.getElementById('title').textContent = t('title');
-  document.getElementById('lblMirror').textContent = t('lblMirror');
-  document.getElementById('optConcave').textContent = t('optConcave');
-  document.getElementById('optConvex').textContent = t('optConvex');
-  document.getElementById('lblR').textContent = t('lblR');
-  document.getElementById('lblDo').textContent = t('lblDo');
-  document.getElementById('lblHo').textContent = t('lblHo');
-  document.getElementById('drawBtn').textContent = t('drawBtn');
-  document.getElementById('langBtn').textContent = t('langBtn');
+  const ids = {
+    title:'title', lblMirror:'lblMirror', optConcave:'optConcave',
+    optConvex:'optConvex', lblCase:'lblCase', case1:'case1', case2:'case2',
+    case3:'case3', case4:'case4', case5:'case5', caseManual:'caseManual',
+    lblR:'lblR', lblDo:'lblDo', lblHo:'lblHo', drawBtn:'drawBtn', langBtn:'langBtn'
+  };
+  for (const k in ids) document.getElementById(ids[k]).textContent = t(k);
+  draw();
+}
 
-  // Redraw diagram with new labels
+// ==================== APPLY CASE ====================
+function applyCase() {
+  const R = parseFloat(document.getElementById('R').value);
+  const f = R / 2;
+  const c = document.getElementById('caseSelect').value;
+  const doInput = document.getElementById('do');
+
+  if (c === 'between_mirror_f')      doInput.value = (f * 0.5).toFixed(1);
+  else if (c === 'at_f')             doInput.value = f.toFixed(1);
+  else if (c === 'between_f_c')      doInput.value = (f * 1.5).toFixed(1);
+  else if (c === 'at_c')             doInput.value = R.toFixed(1);
+  else if (c === 'beyond_c')         doInput.value = (R * 1.6).toFixed(1);
+  // manual: keep user's value
+
   draw();
 }
 
@@ -215,10 +187,12 @@ function toggleLang() {
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
-const world = {
-  xmin: -250, xmax: 250,
-  ymin: -120, ymax: 120
-};
+let world = { xmin: -250, xmax: 250, ymin: -120, ymax: 120 };
+
+function autoWorld(R, do_) {
+  const span = Math.max(R * 2.5, do_ * 1.6, 250);
+  world = { xmin: -span * 0.85, xmax: span * 0.45, ymin: -Math.max(R, 120), ymax: Math.max(R, 120) };
+}
 
 function toPx(x, y) {
   const W = canvas.width, H = canvas.height;
@@ -231,30 +205,21 @@ function drawLine(x1, y1, x2, y2, color, width=2, dash=[]) {
   const [px1, py1] = toPx(x1, y1);
   const [px2, py2] = toPx(x2, y2);
   ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.setLineDash(dash);
-  ctx.beginPath();
-  ctx.moveTo(px1, py1);
-  ctx.lineTo(px2, py2);
-  ctx.stroke();
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(px1, py1); ctx.lineTo(px2, py2); ctx.stroke();
   ctx.restore();
 }
 
 function drawDot(x, y, color, r=5) {
   const [px, py] = toPx(x, y);
   ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(px, py, r, 0, 2*Math.PI);
-  ctx.fill();
+  ctx.beginPath(); ctx.arc(px, py, r, 0, 2*Math.PI); ctx.fill();
 }
 
 function drawText(text, x, y, color='black', size=13) {
   const [px, py] = toPx(x, y);
-  ctx.fillStyle = color;
-  ctx.font = size + 'px Arial, Tahoma';
-  ctx.textAlign = 'center';
-  ctx.fillText(text, px, py);
+  ctx.fillStyle = color; ctx.font = size + 'px Arial, Tahoma';
+  ctx.textAlign = 'center'; ctx.fillText(text, px, py);
 }
 
 function intersectMirror(x0, y0, x1, y1, Cx, R) {
@@ -267,10 +232,7 @@ function intersectMirror(x0, y0, x1, y1, Cx, R) {
   const sq = Math.sqrt(disc);
   const t1 = (-B + sq) / (2*A);
   const t2 = (-B - sq) / (2*A);
-  const pts = [
-    [x0 + t1*dx, y0 + t1*dy],
-    [x0 + t2*dx, y0 + t2*dy]
-  ];
+  const pts = [[x0 + t1*dx, y0 + t1*dy], [x0 + t2*dx, y0 + t2*dy]];
   pts.sort((a,b) => Math.abs(a[0]) - Math.abs(b[0]));
   return pts[0];
 }
@@ -280,49 +242,44 @@ function draw() {
   const R  = parseFloat(document.getElementById('R').value);
   const do_ = parseFloat(document.getElementById('do').value);
   const ho = parseFloat(document.getElementById('ho').value);
+  const caseVal = document.getElementById('caseSelect').value;
 
+  autoWorld(R, do_);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   // Grid
-  ctx.strokeStyle = '#eee';
-  ctx.lineWidth = 1;
-  for (let x = -200; x <= 200; x += 50) {
+  ctx.strokeStyle = '#eee'; ctx.lineWidth = 1;
+  const stepX = Math.max(50, Math.round((world.xmax - world.xmin) / 10 / 50) * 50);
+  for (let x = Math.ceil(world.xmin/stepX)*stepX; x <= world.xmax; x += stepX) {
     const [px] = toPx(x, 0);
     ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, canvas.height); ctx.stroke();
   }
-  for (let y = -100; y <= 100; y += 50) {
+  for (let y = Math.ceil(world.ymin/50)*50; y <= world.ymax; y += 50) {
     const [, py] = toPx(0, y);
     ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(canvas.width, py); ctx.stroke();
   }
 
-  // Principal axis
   drawLine(world.xmin, 0, world.xmax, 0, '#999', 1, [6,4]);
 
-  // Mirror geometry
   const f = R / 2;
   let Cx, Fx, thetaStart, thetaEnd;
   if (mirrorType === 'concave') {
     Cx = -R; Fx = -f;
-    thetaStart = -30 * Math.PI/180;
-    thetaEnd   =  30 * Math.PI/180;
+    thetaStart = -30 * Math.PI/180; thetaEnd = 30 * Math.PI/180;
   } else {
     Cx = R; Fx = f;
-    thetaStart = 150 * Math.PI/180;
-    thetaEnd   = 210 * Math.PI/180;
+    thetaStart = 150 * Math.PI/180; thetaEnd = 210 * Math.PI/180;
   }
 
   // Arc
-  ctx.strokeStyle = 'navy';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
+  ctx.strokeStyle = 'navy'; ctx.lineWidth = 3; ctx.beginPath();
   const N = 100;
   for (let i = 0; i <= N; i++) {
-    const t = thetaStart + (thetaEnd - thetaStart) * i / N;
-    const x = Cx + R * Math.cos(t);
-    const y = R * Math.sin(t);
+    const tt = thetaStart + (thetaEnd - thetaStart) * i / N;
+    const x = Cx + R * Math.cos(tt);
+    const y = R * Math.sin(tt);
     const [px, py] = toPx(x, y);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   }
   ctx.stroke();
 
@@ -334,7 +291,7 @@ function draw() {
   drawText(t('pointF'), Fx, -15, 'red');
   drawText(t('pointC'), Cx, -15, 'green');
 
-  // Object
+  // Object (always left side)
   const xObj = -do_, yObj = ho;
   drawLine(xObj, 0, xObj, yObj, 'black', 3);
   drawDot(xObj, yObj, 'black', 4);
@@ -355,9 +312,7 @@ function draw() {
   if (Math.abs(hit1[0] - Fx) > 1e-9) {
     const t1 = (xImg - hit1[0]) / (Fx - hit1[0]);
     yImg1 = hit1[1] + t1 * (0 - hit1[1]);
-  } else {
-    yImg1 = hit1[1];
-  }
+  } else yImg1 = hit1[1];
   drawLine(hit1[0], hit1[1], xImg, yImg1, 'darkorange', 2);
 
   // Ray 2
@@ -372,42 +327,54 @@ function draw() {
   if (Math.abs(hit3[0] - Cx) > 1e-9) {
     const t3 = (xImg - hit3[0]) / (Cx - hit3[0]);
     yImg3 = hit3[1] + t3 * (0 - hit3[1]);
-  } else {
-    yImg3 = hit3[1];
-  }
+  } else yImg3 = hit3[1];
   drawLine(hit3[0], hit3[1], xImg, yImg3, 'purple', 2);
 
-  // Virtual dashed extensions
-  const isVirtual = (mirrorType === 'convex') || (di < 0);
-  if (isVirtual) {
+  // Virtual dashed
+  const isVirtual = (mirrorType === 'convex') || (di < 0) || !isFinite(di);
+  if (isVirtual && isFinite(xImg)) {
     drawLine(hit1[0], hit1[1], xImg, yImg1, 'darkorange', 1.5, [5,4]);
     drawLine(hit2[0], hit2[1], xImg, hit2[1], 'crimson', 1.5, [5,4]);
     drawLine(hit3[0], hit3[1], xImg, yImg3, 'purple', 1.5, [5,4]);
   }
 
-  // Image
   const kindKey = isVirtual ? 'virtual' : 'real';
   const kindLabel = isVirtual ? t('imageVirtual') : t('imageReal');
+
   if (isFinite(xImg)) {
     drawLine(xImg, 0, xImg, ih, 'blue', 3);
     drawDot(xImg, ih, 'blue', 4);
     drawText(kindLabel, xImg, ih + (ih >= 0 ? 15 : -20), 'blue');
+  } else {
+    drawText("di = ∞ (rays parallel)", 0, world.ymin + 30, 'blue', 14);
   }
 
-  // Axis labels
-  drawText(t('axis'), 0, -110, '#666', 12);
+  drawText(t('axis'), 0, world.ymin + 10, '#666', 12);
 
-  // Result panel
+  // Result
+  let diText = isFinite(di) ? di.toFixed(2) : "∞";
+  let mText  = isFinite(m)  ? m.toFixed(2)  : "∞";
+  let ihText = isFinite(ih) ? ih.toFixed(2) : "∞";
+
+  // Extra info for at_f case
+  let extra = '';
+  if (caseVal === 'at_f') {
+    extra = currentLang === 'en'
+      ? '<div class="case-info">At F: reflected rays are parallel, so no finite image (di = ∞).</div>'
+      : '<div class="case-info">روی کانون: پرتوهای بازتابی موازی می‌شوند؛ تصویر در بی‌نهایت (di = ∞).</div>';
+  }
+
   document.getElementById('result').innerHTML =
     `<b>${t('results')}</b><br>
-     ${t('di')}: <b>${di.toFixed(2)}</b><br>
-     ${t('m')}: <b>${m.toFixed(2)}</b><br>
-     ${t('ih')}: <b>${ih.toFixed(2)}</b><br>
-     ${t('type')}: <b>${t(kindKey)}</b>`;
+     ${t('di')}: <b>${diText}</b><br>
+     ${t('m')}: <b>${mText}</b><br>
+     ${t('ih')}: <b>${ihText}</b><br>
+     ${t('type')}: <b>${t(kindKey)}</b>
+     ${extra}`;
 }
 
-// Initial render
-draw();
+// First draw on load
+applyCase();
 </script>
 </body>
 </html>
